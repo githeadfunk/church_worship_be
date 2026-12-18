@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b9fa2913-8bee-4ada-bfbc-9fa7ca0164fb",
+  "id": "6e75e6a5-c1a9-499e-8ab5-83365b7250f1",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "worship_member": {
@@ -27,6 +27,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -65,6 +73,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -96,6 +112,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -141,6 +165,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -165,6 +197,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -203,6 +243,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -268,6 +316,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -332,6 +388,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},
@@ -370,6 +434,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "active_ind": {
+          "name": "active_ind",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
         }
       },
       "indexes": {},

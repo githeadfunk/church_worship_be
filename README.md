@@ -2,6 +2,9 @@ npm run dev
 
 npx wrangler dev
 
+<!-- clean drizzle history -->
+rm -rf .wrangler/state/v3/d1
+rm -rf ./drizzle
 npx drizzle-kit generate
 
 npx wrangler d1 execute church-worship --remote --command "SELECT name FROM sqlite_master WHERE type='table';"

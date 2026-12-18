@@ -8,7 +8,7 @@
  *   POST   /api/worship           → create a new worship service
  *   GET    /api/worship/:id       → get a worship service by ID
  *   PUT    /api/worship/:id       → update a worship service
- *   DELETE /api/worship/:id       → delete a worship service
+ *   DELETE /api/worship/:id       → soft-delete a worship service (sets active_ind = 0)
  */
 import { Hono } from 'hono'
 import { createDb, worship, eq, and, sql } from '../lib/db'
@@ -35,7 +35,7 @@ worshipRoute.get('/', async (c) => {
   const monthParam = c.req.query('month')
   const yearParam = c.req.query('year')
 
-  const conditions: SQLWrapper[] = []
+  const conditions: SQLWrapper[] = [eq(worship.active_ind, 1)]
 
   if (monthParam !== undefined && monthParam !== '') {
     const month = parseInt(monthParam, 10)
@@ -57,16 +57,11 @@ worshipRoute.get('/', async (c) => {
     )
   }
 
-  let worshipList
-  if (conditions.length > 0) {
-    worshipList = await db
-      .select()
-      .from(worship)
-      .where(and(...conditions))
-      .orderBy(worship.worship_date)
-  } else {
-    worshipList = await db.select().from(worship).orderBy(worship.worship_date)
-  }
+  const worshipList = await db
+    .select()
+    .from(worship)
+    .where(and(...conditions))
+    .orderBy(worship.worship_date)
 
   return c.json({ worship: worshipList })
 })
@@ -103,7 +98,10 @@ worshipRoute.get('/:id', async (c) => {
   }
   const db = createDb(c.env)
 
-  const result = await db.select().from(worship).where(eq(worship.id, id))
+  const result = await db
+    .select()
+    .from(worship)
+    .where(and(eq(worship.active_ind, 1), eq(worship.id, id)))
 
   if (result.length === 0) {
     return c.json({ error: 'Worship service not found' }, 404)
@@ -144,7 +142,7 @@ worshipRoute.put('/:id', async (c) => {
 })
 
 /* ------------------------------------------------------------------ */
-/* DELETE /api/worship/:id    → delete a worship service              */
+/* DELETE /api/worship/:id    → soft-delete a worship service (active_ind = 0) */
 /* ------------------------------------------------------------------ */
 worshipRoute.delete('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10)
@@ -153,13 +151,16 @@ worshipRoute.delete('/:id', async (c) => {
   }
   const db = createDb(c.env)
 
-  const existing = await db.select().from(worship).where(eq(worship.id, id))
+  const existing = await db
+    .select()
+    .from(worship)
+    .where(and(eq(worship.active_ind, 1), eq(worship.id, id)))
 
   if (existing.length === 0) {
     return c.json({ error: 'Worship service not found' }, 404)
   }
 
-  await db.delete(worship).where(eq(worship.id, id))
+  await db.update(worship).set({ active_ind: 0 }).where(eq(worship.id, id))
 
   return c.json({ success: true })
 })

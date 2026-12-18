@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { createDb, member, worship_role, eq } from '../lib/db'
+import { createDb, member, worship_role, eq, and } from '../lib/db'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -22,6 +22,7 @@ worshipMemberRoute.get('/', async (c) => {
     })
     .from(member)
     .leftJoin(worship_role, eq(member.role_id, worship_role.id))
+    .where(eq(member.active_ind, 1))
   return c.json({ members })
 })
 
@@ -56,7 +57,7 @@ worshipMemberRoute.get('/:id', async (c) => {
     })
     .from(member)
     .leftJoin(worship_role, eq(member.role_id, worship_role.id))
-    .where(eq(member.id, id))
+    .where(and(eq(member.active_ind, 1), eq(member.id, id)))
   if (!m) return c.json({ error: 'Member not found' }, 404)
   return c.json({ member: m })
 })
@@ -94,15 +95,18 @@ worshipMemberRoute.put('/:id', async (c) => {
   return c.json({ member: updated })
 })
 
-// DELETE /api/worship-member/:id → delete a member
+// DELETE /api/worship-member/:id → soft-delete a member (active_ind = 0)
 worshipMemberRoute.delete('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10)
   if (isNaN(id)) return c.json({ error: 'Invalid ID' }, 400)
   const db = createDb(c.env)
 
-  const [existing] = await db.select().from(member).where(eq(member.id, id))
+  const [existing] = await db
+    .select()
+    .from(member)
+    .where(and(eq(member.active_ind, 1), eq(member.id, id)))
   if (!existing) return c.json({ error: 'Member not found' }, 404)
 
-  await db.delete(member).where(eq(member.id, id))
+  await db.update(member).set({ active_ind: 0 }).where(eq(member.id, id))
   return c.json({ success: true })
 })

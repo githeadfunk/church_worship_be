@@ -2,30 +2,35 @@ CREATE TABLE `worship_member` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
 	`role_id` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`role_id`) REFERENCES `worship_role`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE TABLE `song` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`name` text NOT NULL
+	`name` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `song_version` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`song_id` text NOT NULL,
 	`name` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`song_id`) REFERENCES `song`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE TABLE `worship` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
-	`worship_date` text NOT NULL
+	`worship_date` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `worship_role` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`name` text NOT NULL
+	`name` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `worship_song_version` (
@@ -33,6 +38,7 @@ CREATE TABLE `worship_song_version` (
 	`worship_id` text NOT NULL,
 	`song_version_id` text NOT NULL,
 	`order` integer NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_id`) REFERENCES `worship`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`song_version_id`) REFERENCES `song_version`(`id`) ON UPDATE no action ON DELETE no action
 );
@@ -42,6 +48,7 @@ CREATE TABLE `worship_song_version_participant` (
 	`worship_song_version_id` text NOT NULL,
 	`member_id` text NOT NULL,
 	`role_id` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_song_version_id`) REFERENCES `worship_song_version`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`member_id`) REFERENCES `worship_member`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`role_id`) REFERENCES `worship_role`(`id`) ON UPDATE no action ON DELETE no action
@@ -49,7 +56,8 @@ CREATE TABLE `worship_song_version_participant` (
 --> statement-breakpoint
 CREATE TABLE `worship_team` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`name` text NOT NULL
+	`name` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `worship_team_member` (
@@ -57,6 +65,7 @@ CREATE TABLE `worship_team_member` (
 	`worship_team_id` text NOT NULL,
 	`member_id` text NOT NULL,
 	`role_id` text NOT NULL,
+	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_team_id`) REFERENCES `worship_team`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`member_id`) REFERENCES `worship_member`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`role_id`) REFERENCES `worship_role`(`id`) ON UPDATE no action ON DELETE no action

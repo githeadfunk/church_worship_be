@@ -1,5 +1,5 @@
 import { Hono, type Context } from 'hono'
-import { createDb, worship_team, eq } from '../lib/db'
+import { createDb, worship_team, eq, and } from '../lib/db'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -30,7 +30,11 @@ async function readJsonObject(c: Context): Promise<Record<string, unknown> | nul
 // GET /api/worship-team → list all worship teams
 worshipTeamRoute.get('/', async (c) => {
   const db = createDb(c.env)
-  const teams = await db.select().from(worship_team).orderBy(worship_team.id)
+  const teams = await db
+    .select()
+    .from(worship_team)
+    .where(eq(worship_team.active_ind, 1))
+    .orderBy(worship_team.id)
   return c.json({ worshipTeam: teams })
 })
 
@@ -66,7 +70,10 @@ worshipTeamRoute.get('/:id', async (c) => {
   if (id === null) return c.json({ error: 'Invalid worship team ID' }, 400)
 
   const db = createDb(c.env)
-  const [team] = await db.select().from(worship_team).where(eq(worship_team.id, id))
+  const [team] = await db
+    .select()
+    .from(worship_team)
+    .where(and(eq(worship_team.active_ind, 1), eq(worship_team.id, id)))
 
   if (!team) return c.json({ error: 'Worship team not found' }, 404)
   return c.json({ worshipTeam: team })
@@ -99,15 +106,18 @@ worshipTeamRoute.put('/:id', async (c) => {
   return c.json({ worshipTeam: updated })
 })
 
-// DELETE /api/worship-team/:id → delete a worship team
+// DELETE /api/worship-team/:id → soft-delete a worship team (active_ind = 0)
 worshipTeamRoute.delete('/:id', async (c) => {
   const id = parseId(c.req.param('id'))
   if (id === null) return c.json({ error: 'Invalid worship team ID' }, 400)
 
   const db = createDb(c.env)
-  const [existing] = await db.select().from(worship_team).where(eq(worship_team.id, id))
+  const [existing] = await db
+    .select()
+    .from(worship_team)
+    .where(and(eq(worship_team.active_ind, 1), eq(worship_team.id, id)))
   if (!existing) return c.json({ error: 'Worship team not found' }, 404)
 
-  await db.delete(worship_team).where(eq(worship_team.id, id))
+  await db.update(worship_team).set({ active_ind: 0 }).where(eq(worship_team.id, id))
   return c.json({ success: true })
 })

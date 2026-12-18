@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { createDb, worship_role, eq } from '../lib/db'
+import { createDb, worship_role, eq, and } from '../lib/db'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -13,7 +13,7 @@ worshipRoleRoute.use('*', authMiddleware)
 // GET /api/worship-role → list all roles
 worshipRoleRoute.get('/', async (c) => {
   const db = createDb(c.env)
-  const roles = await db.select().from(worship_role)
+  const roles = await db.select().from(worship_role).where(eq(worship_role.active_ind, 1))
   return c.json({ roles })
 })
 
@@ -33,7 +33,10 @@ worshipRoleRoute.get('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10)
   if (isNaN(id)) return c.json({ error: 'Invalid ID' }, 400)
   const db = createDb(c.env)
-  const [role] = await db.select().from(worship_role).where(eq(worship_role.id, id))
+  const [role] = await db
+    .select()
+    .from(worship_role)
+    .where(and(eq(worship_role.active_ind, 1), eq(worship_role.id, id)))
   if (!role) return c.json({ error: 'Role not found' }, 404)
   return c.json({ role })
 })
@@ -53,15 +56,18 @@ worshipRoleRoute.put('/:id', async (c) => {
   return c.json({ role: updated })
 })
 
-// DELETE /api/worship-role/:id → delete a role
+// DELETE /api/worship-role/:id → soft-delete a role (active_ind = 0)
 worshipRoleRoute.delete('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10)
   if (isNaN(id)) return c.json({ error: 'Invalid ID' }, 400)
   const db = createDb(c.env)
   
-  const [existing] = await db.select().from(worship_role).where(eq(worship_role.id, id))
+  const [existing] = await db
+    .select()
+    .from(worship_role)
+    .where(and(eq(worship_role.active_ind, 1), eq(worship_role.id, id)))
   if (!existing) return c.json({ error: 'Role not found' }, 404)
   
-  await db.delete(worship_role).where(eq(worship_role.id, id))
+  await db.update(worship_role).set({ active_ind: 0 }).where(eq(worship_role.id, id))
   return c.json({ success: true })
 })
