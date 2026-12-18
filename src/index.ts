@@ -17,6 +17,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { worshipRoute } from './routes/worship'
 import { worshipRoleRoute } from './routes/worship_role'
+import { worshipMemberRoute } from './routes/worship_member'
 import { uploadRoute } from './routes/upload'
 import type { Bindings, Variables } from './types'
 
@@ -51,6 +52,7 @@ app.use('/*', cors({
 /* ------------------------------------------------------------------ */
 app.route('/api/worship', worshipRoute)
 app.route('/api/worship-role', worshipRoleRoute)
+app.route('/api/worship-member', worshipMemberRoute)
 app.route('/api/upload', uploadRoute)
 
 /* ------------------------------------------------------------------ */
