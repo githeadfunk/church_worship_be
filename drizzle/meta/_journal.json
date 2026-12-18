@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1797566589307,
-      "tag": "0000_superb_rawhide_kid",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1797569839120,
-      "tag": "0001_nappy_wiccan",
+      "when": 1797624989956,
+      "tag": "0000_military_overlord",
       "breakpoints": true
     }
   ]

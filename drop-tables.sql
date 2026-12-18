@@ -12,3 +12,7 @@ DROP table if exists song_version;
 DROP table if exists worship_team;
 DROP table if exists member;
 DROP table if exists worship;
+DROP table if exists worship_role;
+DROP table if exists worship_member;
+DROP table if exists worship_song_version;
+DROP table if exists worship_song_version_participant;
