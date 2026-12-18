@@ -9,3 +9,12 @@ insert into worship_role (name) values ('Choir Member');
 insert into worship_role (name) values ('Keyboardist');
 insert into worship_role (name) values ('Sound Engineer');
 insert into worship_role (name) values ('Instructor');
+
+insert into worship_member (name, role_id) values ('Jerry Wang', (select id from worship_role where name = 'Drummer'));
+insert into worship_member (name, role_id) values ('巧奇', (select id from worship_role where name = 'Drummer'));
+insert into worship_member (name, role_id) values ('Vicky Zhao', (select id from worship_role where name = 'Pianist'));
+insert into worship_member (name, role_id) values ('Prisca Ling', (select id from worship_role where name = 'Leader'));
+insert into worship_member (name, role_id) values ('Douglous', (select id from worship_role where name = 'Bassist'));
+insert into worship_member (name, role_id) values ('Emma Li', (select id from worship_role where name = 'Pianist'));
+insert into worship_member (name, role_id) values ('Joshua', (select id from worship_role where name = 'Pianist'));
+insert into worship_member (name, role_id) values ('Rebecca', (select id from worship_role where name = 'Keyboardist'));
