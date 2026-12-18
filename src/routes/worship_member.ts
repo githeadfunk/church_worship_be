@@ -67,11 +67,13 @@ worshipMemberRoute.put('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10)
   if (isNaN(id)) return c.json({ error: 'Invalid ID' }, 400)
   const db = createDb(c.env)
-  const body = await c.req.json<{ name?: string; role_id?: string | number }>()
+  const body = await c.req.json<{ name?: string; role_id?: string | number | null }>()
 
-  const updates: { name?: string; role_id?: string } = {}
+  const updates: { name?: string; role_id?: string | null } = {}
   if (body.name !== undefined) updates.name = body.name
-  if (body.role_id !== undefined) updates.role_id = String(body.role_id)
+  if (body.role_id !== undefined) {
+    updates.role_id = body.role_id === null ? null : String(body.role_id)
+  }
 
   if (Object.keys(updates).length === 0) {
     return c.json({ error: 'No fields to update (provide name and/or role_id)' }, 400)
