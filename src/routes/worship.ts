@@ -4,14 +4,15 @@
  * All routes require a valid Auth0 JWT.
  *
  * Routes:
- *   GET    /api/worship        → list all worship services
- *   POST   /api/worship        → create a new worship service
- *   GET    /api/worship/:id    → get a worship service by ID
- *   PUT    /api/worship/:id    → update a worship service
- *   DELETE /api/worship/:id    → delete a worship service
+ *   GET    /api/worship?month=N&year=YYYY   → list all worship services, optionally filtered by month (1-12) and/or year
+ *   POST   /api/worship           → create a new worship service
+ *   GET    /api/worship/:id       → get a worship service by ID
+ *   PUT    /api/worship/:id       → update a worship service
+ *   DELETE /api/worship/:id       → delete a worship service
  */
 import { Hono } from 'hono'
-import { createDb, worship, eq } from '../lib/db'
+import { createDb, worship, eq, and, sql } from '../lib/db'
+import { type SQLWrapper } from 'drizzle-orm'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -31,39 +32,43 @@ worshipRoute.use('*', authMiddleware)
 worshipRoute.get('/', async (c) => {
   const db = createDb(c.env)
 
-  const worshipList = await db.select().from(worship)
+  const monthParam = c.req.query('month')
+  const yearParam = c.req.query('year')
+
+  const conditions: SQLWrapper[] = []
+
+  if (monthParam !== undefined && monthParam !== '') {
+    const month = parseInt(monthParam, 10)
+    if (isNaN(month) || month < 1 || month > 12) {
+      return c.json({ error: 'month must be a number between 1 and 12' }, 400)
+    }
+    conditions.push(
+      sql`CAST(strftime('%m', ${worship.worship_date}) AS INTEGER) = ${month}`
+    )
+  }
+
+  if (yearParam !== undefined && yearParam !== '') {
+    const year = parseInt(yearParam, 10)
+    if (isNaN(year) || year < 1000 || year > 9999) {
+      return c.json({ error: 'year must be a valid 4-digit year' }, 400)
+    }
+    conditions.push(
+      sql`CAST(strftime('%Y', ${worship.worship_date}) AS INTEGER) = ${year}`
+    )
+  }
+
+  let worshipList
+  if (conditions.length > 0) {
+    worshipList = await db
+      .select()
+      .from(worship)
+      .where(and(...conditions))
+  } else {
+    worshipList = await db.select().from(worship)
+  }
 
   return c.json({ worship: worshipList })
 })
-
-/* ------------------------------------------------------------------ */
-/* POST   /api/worship        → create a new worship service          */
-/* ------------------------------------------------------------------ */
-// worshipRoute.post('/', async (c) => {
-//   const db = createDb(c.env)
-
-//   const body = await c.req.json<{ name?: string; worship_date?: string }>()
-//   const { name, worship_date } = body
-
-//   if (!name || !worship_date) {
-//     return c.json({ error: 'name and worship_date are required' }, 400)
-//   }
-
-//   const newWorship = { name, worship_date }
-//   await db.insert(worship).values(newWorship)
-
-//   // Get the last inserted rowid using raw D1 query (D1/SQLite compatible)
-//   const lastInsertRow = await c.env.DB.prepare('SELECT last_insert_rowid() as id').first<{ id: number }>()
-//   const createdId = lastInsertRow?.id
-
-//   if (!createdId) {
-//     return c.json({ error: 'Failed to create worship service' }, 500)
-//   }
-
-//   const created = await db.select().from(worship).where(eq(worship.id, createdId))
-
-//   return c.json({ worship: created[0] }, 201)
-// })
 
 worshipRoute.post('/', async (c) => {
   const db = createDb(c.env)

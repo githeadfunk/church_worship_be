@@ -7,7 +7,7 @@
  *   const rows = await db.select().from(worship)
  */
 import { drizzle } from 'drizzle-orm/d1'
-import { eq, and } from 'drizzle-orm'
+import { eq, and, sql } from 'drizzle-orm'
 import { worship, worship_team, member, worship_participant, song, song_version } from '../schema'
 import type { Bindings } from '../types'
 
@@ -21,4 +21,4 @@ export function createDb(env: Bindings) {
 /**
  * Re-export commonly used Drizzle primitives so route handlers stay concise.
  */
-export { worship, worship_team, member, worship_participant, song, song_version, eq, and }
+export { worship, worship_team, member, worship_participant, song, song_version, eq, and, sql }

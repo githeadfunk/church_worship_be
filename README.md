@@ -49,7 +49,7 @@ All mutation routes require `Authorization: Bearer <Auth0 access token>`.
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | GET | `/api/health` | No | Health check |
-| GET | `/api/worship` | Yes | List all worship services |
+| GET | `/api/worship?month=N&year=YYYY` | Yes | List all worship services (optional `month` filter 1-12 and/or `year` filter) |
 | POST | `/api/worship` | Yes | Create a worship service (`name`, `worship_date`) |
 | GET | `/api/worship/:id` | Yes | Get a worship service by ID |
 | PUT | `/api/worship/:id` | Yes | Update a worship service |
@@ -61,11 +61,29 @@ All mutation routes require `Authorization: Bearer <Auth0 access token>`.
 ```ts
 const token = await getAccessTokenSilently({ audience: AUTH0_AUDIENCE });
 
-// List worship services
+// List all worship services
 const res = await fetch('http://localhost:5174/api/worship', {
   headers: { Authorization: `Bearer ${token}` },
 });
 const data = await res.json();
+
+// List worship services for December (month 12)
+const decRes = await fetch('http://localhost:5174/api/worship?month=12', {
+  headers: { Authorization: `Bearer ${token}` },
+});
+const decData = await decRes.json();
+
+// List worship services for December 2024
+const dec2024Res = await fetch('http://localhost:5174/api/worship?month=12&year=2024', {
+  headers: { Authorization: `Bearer ${token}` },
+});
+const dec2024Data = await dec2024Res.json();
+
+// List worship services for 2024 (all months)
+const year2024Res = await fetch('http://localhost:5174/api/worship?year=2024', {
+  headers: { Authorization: `Bearer ${token}` },
+});
+const year2024Data = await year2024Res.json();
 
 // Create worship service
 await fetch('http://localhost:5174/api/worship', {

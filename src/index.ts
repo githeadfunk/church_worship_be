@@ -22,6 +22,7 @@ import type { Bindings, Variables } from './types'
 // Allowed CORS origins. Add your production domain here.
 const ALLOWED_ORIGINS = [
   'http://localhost:5173', // Vite dev server (your React frontend)
+  'http://localhost:5174', // Alternative Vite dev server port
   // 'https://your-production-domain.vercel.app', // <-- uncomment for production
 ]
 
