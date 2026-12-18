@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "31a9bc7b-3a12-4895-be54-e628e18e5464",
+  "id": "3bb03f86-7b99-48c6-9c48-2afddde4ec15",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "worship_member": {
@@ -25,7 +25,7 @@
           "name": "role_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "active_ind": {
@@ -314,7 +314,7 @@
           "name": "role_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "active_ind": {
@@ -432,7 +432,7 @@
           "name": "role_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "active_ind": {

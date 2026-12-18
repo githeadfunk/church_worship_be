@@ -1,7 +1,7 @@
 CREATE TABLE `worship_member` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
-	`role_id` text NOT NULL,
+	`role_id` text,
 	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`role_id`) REFERENCES `worship_role`(`id`) ON UPDATE no action ON DELETE no action
 );
@@ -47,7 +47,7 @@ CREATE TABLE `worship_song_version_participant` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`worship_song_version_id` text NOT NULL,
 	`member_id` text NOT NULL,
-	`role_id` text NOT NULL,
+	`role_id` text,
 	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_song_version_id`) REFERENCES `worship_song_version`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`member_id`) REFERENCES `worship_member`(`id`) ON UPDATE no action ON DELETE no action,
@@ -64,7 +64,7 @@ CREATE TABLE `worship_team_member` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`worship_team_id` text NOT NULL,
 	`member_id` text NOT NULL,
-	`role_id` text NOT NULL,
+	`role_id` text,
 	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_team_id`) REFERENCES `worship_team`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`member_id`) REFERENCES `worship_member`(`id`) ON UPDATE no action ON DELETE no action,
