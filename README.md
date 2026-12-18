@@ -6,7 +6,10 @@ npx drizzle-kit generate
 
 npx wrangler d1 execute church-worship --remote --command "SELECT name FROM sqlite_master WHERE type='table';"
 
-npx wrangler d1 execute church-worship --remote --yes --file=./drop-tables.sql && npx wrangler d1 migrations apply church-worship --remote --y && npx wrangler d1 migrations apply church-worship --local --y
+npx wrangler d1 execute church-worship --remote --yes --file=./drop-tables.sql && \
+npx wrangler d1 migrations apply church-worship --remote --y && \
+npx wrangler d1 execute church-worship --remote --file=./drizzle/seed.sql --yes &&  \
+npx wrangler d1 migrations apply church-worship --local --y 
 
 ### Generating new migrations (after schema changes)
 

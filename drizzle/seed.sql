@@ -1,0 +1,11 @@
+insert into worship_role (name) values ('Leader');
+insert into worship_role (name) values ('Vice Leader');
+insert into worship_role (name) values ('Pianist');
+insert into worship_role (name) values ('Guitarist');
+insert into worship_role (name) values ('Drummer');
+insert into worship_role (name) values ('Bassist');
+insert into worship_role (name) values ('Vocalist');
+insert into worship_role (name) values ('Choir Member');
+insert into worship_role (name) values ('Keyboardist');
+insert into worship_role (name) values ('Sound Engineer');
+insert into worship_role (name) values ('Instructor');
