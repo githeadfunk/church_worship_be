@@ -1,0 +1,117 @@
+npm run dev
+
+npx wrangler dev
+
+npx drizzle-kit generate
+
+npx wrangler d1 execute church-worship --remote --command "SELECT name FROM sqlite_master WHERE type='table';"
+
+npx wrangler d1 execute church-worship --remote --yes --file=./drop-tables.sql && npx wrangler d1 migrations apply church-worship --remote --y && npx wrangler d1 migrations apply church-worship --local --y
+
+### Generating new migrations (after schema changes)
+
+Edit `src/schema.ts`, then generate a SQL migration diff:
+
+```powershell
+$env:CLOUDFLARE_ACCOUNT_ID="your-account-id"
+$env:D1_DATABASE_ID="your-database-id"
+npx drizzle-kit generate
+```
+
+Then apply the new file under `drizzle/migrations/` as shown in Step 5.
+
+## Step 6 — Type-check and run locally
+
+```powershell
+# Type-check
+npx tsc --noEmit
+
+# Start the local Worker (reads .dev.vars)
+npx wrangler dev
+```
+
+The Worker starts on `http://localhost:5174` by default (wrangler dev port).
+
+## Step 7 — Deploy
+
+```powershell
+# Deploy to production
+npx wrangler deploy
+
+# Apply migrations to the remote production database
+npx wrangler d1 migrations apply church-worship-db --remote
+```
+
+## API reference
+
+All mutation routes require `Authorization: Bearer <Auth0 access token>`.
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET | `/api/health` | No | Health check |
+| GET | `/api/worship` | Yes | List all worship services |
+| POST | `/api/worship` | Yes | Create a worship service (`name`, `worship_date`) |
+| GET | `/api/worship/:id` | Yes | Get a worship service by ID |
+| PUT | `/api/worship/:id` | Yes | Update a worship service |
+| DELETE | `/api/worship/:id` | Yes | Delete a worship service |
+| POST | `/api/upload` | Yes | Upload a file to R2 (multipart `file`) |
+
+### Example calls (from your React frontend)
+
+```ts
+const token = await getAccessTokenSilently({ audience: AUTH0_AUDIENCE });
+
+// List worship services
+const res = await fetch('http://localhost:5174/api/worship', {
+  headers: { Authorization: `Bearer ${token}` },
+});
+const data = await res.json();
+
+// Create worship service
+await fetch('http://localhost:5174/api/worship', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ name: 'Sunday Service', worship_date: '2024-12-22' }),
+});
+
+// Get worship service
+const worshipRes = await fetch('http://localhost:5174/api/worship/1', {
+  headers: { Authorization: `Bearer ${token}` },
+});
+const worshipData = await worshipRes.json();
+
+// Upload file
+const formData = new FormData();
+formData.append('file', file);
+await fetch('http://localhost:5174/api/upload', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}` },
+  body: formData,
+});
+```
+
+### CORS
+
+`src/index.ts` configures CORS for `http://localhost:5173` (Vite default) plus an
+optional production domain. Uncomment and edit the second origin in `ALLOWED_ORIGINS`
+before deploying:
+
+```ts
+const ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'https://your-production-domain.vercel.app',
+];
+```
+
+## Security notes
+
+- JWTs are verified against Auth0's JWKS endpoint
+  (`https://<domain>/.well-known/jwks.json`) using the `jose` library. Signature,
+  expiry, issuer, and audience are all validated.
+- R2 object keys are namespaced per user (`uploads/<userId>/<uuid>-<name>`) so users
+  cannot list or overwrite each other's files.
+- `.dev.vars` is gitignored; configure production variables via the Cloudflare dashboard
+  or `wrangler secret put`.

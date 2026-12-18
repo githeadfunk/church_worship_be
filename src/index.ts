@@ -1,0 +1,75 @@
+/**
+ * Entry point for the Cloudflare Workers backend.
+ *
+ * A single Hono application handles all API routes, CORS, authentication,
+ * and error handling.
+ *
+ * Routes:
+ *   GET    /api/health                    → health check
+ *   GET    /api/worship                   → list worship services (auth)
+ *   POST   /api/worship                   → create a worship service (auth)
+ *   GET    /api/worship/:id               → get a worship service (auth)
+ *   PUT    /api/worship/:id               → update a worship service (auth)
+ *   DELETE /api/worship/:id               → delete a worship service (auth)
+ *   POST   /api/upload                    → upload a file to R2 (auth)
+ */
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { worshipRoute } from './routes/worship'
+import { uploadRoute } from './routes/upload'
+import type { Bindings, Variables } from './types'
+
+// Allowed CORS origins. Add your production domain here.
+const ALLOWED_ORIGINS = [
+  'http://localhost:5173', // Vite dev server (your React frontend)
+  // 'https://your-production-domain.vercel.app', // <-- uncomment for production
+]
+
+const app = new Hono<{
+  Bindings: Bindings
+  Variables: Variables
+}>()
+
+/* ------------------------------------------------------------------ */
+/* CORS                                                               */
+/* ------------------------------------------------------------------ */
+app.use('/*', cors({
+  origin: (origin) => {
+    // Echo back the origin only if it's on the allow-list.
+    // Returning null denies CORS for disallowed origins.
+    return origin && ALLOWED_ORIGINS.includes(origin) ? origin : null
+  },
+  allowHeaders: ['Content-Type', 'Authorization'],
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true,
+}))
+
+/* ------------------------------------------------------------------ */
+/* API routes                                                         */
+/* ------------------------------------------------------------------ */
+app.route('/api/worship', worshipRoute)
+app.route('/api/upload', uploadRoute)
+
+/* ------------------------------------------------------------------ */
+/* Health check                                                       */
+/* ------------------------------------------------------------------ */
+app.get('/api/health', (c) => {
+  return c.json({ ok: true, service: 'church-worship-be' })
+})
+
+/* ------------------------------------------------------------------ */
+/* 404                                                                */
+/* ------------------------------------------------------------------ */
+app.notFound((c) => {
+  return c.json({ error: 'Not found' }, 404)
+})
+
+/* ------------------------------------------------------------------ */
+/* Global error handler                                               */
+/* ------------------------------------------------------------------ */
+app.onError((err, c) => {
+  console.error('[Unhandled error]', err)
+  return c.json({ error: 'Internal server error' }, 500)
+})
+
+export default app

@@ -1,0 +1,21 @@
+name = "church-worship-be"
+main = "src/index.ts"
+compatibility_date = "2026-12-17"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+AUTH0_DOMAIN = "wyh388.auth0.com"
+AUTH0_AUDIENCE = "church-worship"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "church-worship"
+database_id = "2a049760-fc7f-4672-af18-68b3a14ea32c"
+migrations_dir = "drizzle"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "church-worship-bucket"
+
+[observability]
+enabled = true

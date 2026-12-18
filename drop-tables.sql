@@ -1,0 +1,14 @@
+PRAGMA foreign_keys = OFF;
+DROP TABLE IF EXISTS d1_migrations;
+DROP TABLE IF EXISTS account;
+DROP TABLE IF EXISTS items;
+DROP TABLE IF EXISTS "session";
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS verification;
+DROP table if exists worship_participant;
+DROP table if exists worship_team_member;
+DROP table if exists song;
+DROP table if exists song_version;
+DROP table if exists worship_team;
+DROP table if exists member;
+DROP table if exists worship;
