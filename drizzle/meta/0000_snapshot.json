@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6e75e6a5-c1a9-499e-8ab5-83365b7250f1",
+  "id": "31a9bc7b-3a12-4895-be54-e628e18e5464",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "worship_member": {
