@@ -63,8 +63,9 @@ worshipRoute.get('/', async (c) => {
       .select()
       .from(worship)
       .where(and(...conditions))
+      .orderBy(worship.worship_date)
   } else {
-    worshipList = await db.select().from(worship)
+    worshipList = await db.select().from(worship).orderBy(worship.worship_date)
   }
 
   return c.json({ worship: worshipList })
