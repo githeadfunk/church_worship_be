@@ -59,6 +59,11 @@ All mutation routes require `Authorization: Bearer <Auth0 access token>`.
 | GET | `/api/worship/:id` | Yes | Get a worship service by ID |
 | PUT | `/api/worship/:id` | Yes | Update a worship service |
 | DELETE | `/api/worship/:id` | Yes | Delete a worship service |
+| GET | `/api/worship-team` | Yes | List worship teams |
+| POST | `/api/worship-team` | Yes | Create a worship team (`name`) |
+| GET | `/api/worship-team/:id` | Yes | Get a worship team by ID |
+| PUT | `/api/worship-team/:id` | Yes | Update a worship team |
+| DELETE | `/api/worship-team/:id` | Yes | Delete a worship team |
 | POST | `/api/upload` | Yes | Upload a file to R2 (multipart `file`) |
 
 ### Example calls (from your React frontend)

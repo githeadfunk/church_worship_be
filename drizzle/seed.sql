@@ -18,3 +18,15 @@ insert into worship_member (name, role_id) values ('Douglous', (select id from w
 insert into worship_member (name, role_id) values ('Emma Li', (select id from worship_role where name = 'Pianist'));
 insert into worship_member (name, role_id) values ('Joshua', (select id from worship_role where name = 'Pianist'));
 insert into worship_member (name, role_id) values ('Rebecca', (select id from worship_role where name = 'Keyboardist'));
+
+insert into worship_team (name) values ('馨樂');
+insert into worship_team (name) values ('恩樂');
+
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Jerry Wang'), (select id from worship_role where name = 'Drummer'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = '巧奇'), (select id from worship_role where name = 'Drummer'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Vicky Zhao'), (select id from worship_role where name = 'Pianist'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Prisca Ling'), (select id from worship_role where name = 'Leader'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Douglous'), (select id from worship_role where name = 'Bassist'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Emma Li'), (select id from worship_role where name = 'Pianist'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Joshua'), (select id from worship_role where name = 'Pianist'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Rebecca'), (select id from worship_role where name = 'Keyboardist'));

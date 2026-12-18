@@ -50,3 +50,11 @@ export interface Worship {
   name: string
   worship_date: string
 }
+
+/**
+ * Worship team resource.
+ */
+export interface WorshipTeam {
+  id: number
+  name: string
+}

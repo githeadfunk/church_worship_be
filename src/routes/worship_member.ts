@@ -61,20 +61,25 @@ worshipMemberRoute.get('/:id', async (c) => {
   return c.json({ member: m })
 })
 
-// PUT /api/worship-member/:id → update a member
+// PUT /api/worship-member/:id → partial update (name and/or role_id)
 worshipMemberRoute.put('/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10)
   if (isNaN(id)) return c.json({ error: 'Invalid ID' }, 400)
   const db = createDb(c.env)
-  const body = await c.req.json<{ name?: string; role_id?: string }>()
+  const body = await c.req.json<{ name?: string; role_id?: string | number }>()
+
+  const updates: { name?: string; role_id?: string } = {}
+  if (body.name !== undefined) updates.name = body.name
+  if (body.role_id !== undefined) updates.role_id = String(body.role_id)
+
+  if (Object.keys(updates).length === 0) {
+    return c.json({ error: 'No fields to update (provide name and/or role_id)' }, 400)
+  }
 
   const [existing] = await db.select().from(member).where(eq(member.id, id))
   if (!existing) return c.json({ error: 'Member not found' }, 404)
 
-  await db.update(member).set({
-    ...(body.name !== undefined ? { name: body.name } : {}),
-    ...(body.role_id !== undefined ? { role_id: body.role_id as any } : {}),
-  }).where(eq(member.id, id))
+  await db.update(member).set(updates).where(eq(member.id, id))
 
   const [updated] = await db
     .select({
