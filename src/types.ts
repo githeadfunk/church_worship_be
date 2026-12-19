@@ -58,3 +58,13 @@ export interface WorshipTeam {
   id: number
   name: string
 }
+
+/**
+ * Worship team member resource (junction table between a team, a member, and a role).
+ */
+export interface WorshipTeamMember {
+  id: number
+  worship_team_id: string
+  member_id: string
+  role_id: string | null
+}
