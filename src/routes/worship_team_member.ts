@@ -55,7 +55,14 @@ worshipTeamMemberRoute.get('/', async (c) => {
     .leftJoin(member, eq(worship_team_member.member_id, member.id))
     .leftJoin(worship_team, eq(worship_team_member.worship_team_id, worship_team.id))
     .leftJoin(worship_role, eq(worship_team_member.role_id, worship_role.id))
-    .where(eq(worship_team_member.active_ind, 1))
+    .where(
+      and(
+        eq(worship_team_member.active_ind, 1),
+        eq(member.active_ind, 1),
+        eq(worship_team.active_ind, 1),
+        eq(worship_role.active_ind, 1)
+      )
+    )
     .orderBy(worship_team_member.id)
   return c.json({ worshipTeamMember: teamMembers })
 })
@@ -110,7 +117,15 @@ worshipTeamMemberRoute.get('/:id', async (c) => {
     .leftJoin(member, eq(worship_team_member.member_id, member.id))
     .leftJoin(worship_team, eq(worship_team_member.worship_team_id, worship_team.id))
     .leftJoin(worship_role, eq(worship_team_member.role_id, worship_role.id))
-    .where(and(eq(worship_team_member.active_ind, 1), eq(worship_team_member.id, id)))
+    .where(
+      and(
+        eq(worship_team_member.active_ind, 1),
+        eq(member.active_ind, 1),
+        eq(worship_team.active_ind, 1),
+        eq(worship_role.active_ind, 1),
+        eq(worship_team_member.id, id)
+      )
+    )
 
   if (!teamMember) return c.json({ error: 'Worship team member not found' }, 404)
   return c.json({ worshipTeamMember: teamMember })
@@ -172,7 +187,15 @@ worshipTeamMemberRoute.put('/:id', async (c) => {
     .leftJoin(member, eq(worship_team_member.member_id, member.id))
     .leftJoin(worship_team, eq(worship_team_member.worship_team_id, worship_team.id))
     .leftJoin(worship_role, eq(worship_team_member.role_id, worship_role.id))
-    .where(eq(worship_team_member.id, id))
+    .where(
+      and(
+        eq(worship_team_member.active_ind, 1),
+        eq(member.active_ind, 1),
+        eq(worship_team.active_ind, 1),
+        eq(worship_role.active_ind, 1),
+        eq(worship_team_member.id, id)
+      )
+    )
   return c.json({ worshipTeamMember: updated })
 })
 
