@@ -31,13 +31,13 @@ worshipMemberRoute.post('/', async (c) => {
   const db = createDb(c.env)
   const { name, role_id } = await c.req.json<{ name?: string; role_id?: string }>()
 
-  if (!name || !role_id) {
-    return c.json({ error: 'name and role_id are required' }, 400)
+  if (!name || name.trim() === '') {
+    return c.json({ error: 'name is required' }, 400)
   }
 
   const [created] = await db.insert(member).values({
-    name,
-    role_id: role_id as any, // role_id is text in schema; ids are numeric
+    name: name.trim(),
+    role_id: role_id ? String(role_id) : null,
   }).returning()
 
   return c.json({ member: created }, 201)
