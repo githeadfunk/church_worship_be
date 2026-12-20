@@ -69,7 +69,7 @@ All mutation routes require `Authorization: Bearer <Auth0 access token>`.
 | GET | `/api/worship-team/:id` | Yes | Get a worship team by ID |
 | PUT | `/api/worship-team/:id` | Yes | Update a worship team |
 | DELETE | `/api/worship-team/:id` | Yes | Delete a worship team |
-| GET | `/api/worship-team-member` | Yes | List worship team members |
+| GET | `/api/worship-team-member` | Yes | List worship team members. Query params: `team_id`, `member_name`, `role_name` (partial match) |
 | POST | `/api/worship-team-member` | Yes | Create a worship team member (`worship_team_id`, `member_id`, optional `role_id`) |
 | GET | `/api/worship-team-member/:id` | Yes | Get a worship team member by ID |
 | PUT | `/api/worship-team-member/:id` | Yes | Update a worship team member |

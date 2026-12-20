@@ -18,6 +18,12 @@ insert into worship_member (name, role_id) values ('Douglous', (select id from w
 insert into worship_member (name, role_id) values ('Emma Li', (select id from worship_role where name = 'Pianist'));
 insert into worship_member (name, role_id) values ('Joshua', (select id from worship_role where name = 'Pianist'));
 insert into worship_member (name, role_id) values ('Rebecca', (select id from worship_role where name = 'Keyboardist'));
+insert into worship_member (name, role_id) values ('Liping Li', (select id from worship_role where name = 'Drummer'));
+insert into worship_member (name, role_id) values ('Zoey Meng', (select id from worship_role where name = 'Pianist'));
+insert into worship_member (name, role_id) values ('Betty', (select id from worship_role where name = 'Drummer'));
+insert into worship_member (name, role_id) values ('Minxing Chen', (select id from worship_role where name = 'Leader'));
+insert into worship_member (name, role_id) values ('Peifan Yu', (select id from worship_role where name = 'Leader'));
+insert into worship_member (name, role_id) values ('Youci Luo', (select id from worship_role where name = 'Leader'));
 
 insert into worship_team (name) values ('馨樂');
 insert into worship_team (name) values ('恩樂');
@@ -30,3 +36,13 @@ insert into worship_team_member (worship_team_id, member_id, role_id) values ((s
 insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Emma Li'), (select id from worship_role where name = 'Pianist'));
 insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Joshua'), (select id from worship_role where name = 'Pianist'));
 insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '馨樂'), (select id from worship_member where name = 'Rebecca'), (select id from worship_role where name = 'Keyboardist'));
+
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Liping Li'), (select id from worship_role where name = 'Drummer'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Zoey Meng'), (select id from worship_role where name = 'Pianist'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Betty'), (select id from worship_role where name = 'Drummer'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Minxing Chen'), (select id from worship_role where name = 'Leader'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Peifan Yu'), (select id from worship_role where name = 'Leader'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Youci Luo'), (select id from worship_role where name = 'Leader'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Jerry Wang'), (select id from worship_role where name = 'Drummer'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Prisca Ling'), (select id from worship_role where name = 'Leader'));
+insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Joshua'), (select id from worship_role where name = 'Pianist'));
