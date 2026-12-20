@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { createDb, member, worship_role, eq, and } from '../lib/db'
+import { createDb, member, worship_role, eq, and, like } from '../lib/db'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -13,6 +13,19 @@ worshipMemberRoute.use('*', authMiddleware)
 // GET /api/worship-member → list all members (with role name)
 worshipMemberRoute.get('/', async (c) => {
   const db = createDb(c.env)
+  const name = c.req.query('name')
+  const role_name = c.req.query('role_name')
+
+  const conditions: ReturnType<typeof eq>[] = [eq(member.active_ind, 1)]
+
+  if (name) {
+    conditions.push(like(member.name, `%${name}%`))
+  }
+
+  if (role_name) {
+    conditions.push(like(worship_role.name, `%${role_name}%`))
+  }
+
   const members = await db
     .select({
       id: member.id,
@@ -22,7 +35,7 @@ worshipMemberRoute.get('/', async (c) => {
     })
     .from(member)
     .leftJoin(worship_role, eq(member.role_id, worship_role.id))
-    .where(eq(member.active_ind, 1))
+    .where(and(...conditions))
   return c.json({ members })
 })
 

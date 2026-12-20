@@ -37,7 +37,7 @@ import type { Bindings, Variables } from './types'
 const ALLOWED_ORIGINS = [
   'http://localhost:5173', // Vite dev server (your React frontend)
   'http://localhost:5174', // Alternative Vite dev server port
-  // 'https://your-production-domain.vercel.app', // <-- uncomment for production
+  'https://church-worship-fe.yuhai-w.workers.dev'
 ]
 
 const app = new Hono<{
