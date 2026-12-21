@@ -21,6 +21,11 @@
  *   GET    /api/worship-team-member/:id   → get a worship team member (auth)
  *   PUT    /api/worship-team-member/:id   → update a worship team member (auth)
  *   DELETE /api/worship-team-member/:id   → delete a worship team member (auth)
+ *   GET    /api/worship-participant       → list worship participants (auth)
+ *   POST   /api/worship-participant       → create a worship participant (auth)
+ *   GET    /api/worship-participant/:id   → get a worship participant (auth)
+ *   PUT    /api/worship-participant/:id   → update a worship participant (auth)
+ *   DELETE /api/worship-participant/:id   → delete a worship participant (auth)
  *   POST   /api/upload                    → upload a file to R2 (auth)
  */
 import { Hono } from 'hono'
@@ -30,6 +35,7 @@ import { worshipRoleRoute } from './routes/worship_role'
 import { worshipMemberRoute } from './routes/worship_member'
 import { worshipTeamRoute } from './routes/worship_team'
 import { worshipTeamMemberRoute } from './routes/worship_team_member'
+import { worshipParticipantRoute } from './routes/worship_participant'
 import { uploadRoute } from './routes/upload'
 import type { Bindings, Variables } from './types'
 
@@ -67,6 +73,7 @@ app.route('/api/worship-role', worshipRoleRoute)
 app.route('/api/worship-member', worshipMemberRoute)
 app.route('/api/worship-team', worshipTeamRoute)
 app.route('/api/worship-team-member', worshipTeamMemberRoute)
+app.route('/api/worship-participant', worshipParticipantRoute)
 app.route('/api/upload', uploadRoute)
 
 /* ------------------------------------------------------------------ */

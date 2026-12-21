@@ -69,8 +69,8 @@ worshipRoute.get('/', async (c) => {
 worshipRoute.post('/', async (c) => {
   const db = createDb(c.env)
 
-  const body = await c.req.json<{ name?: string; worship_date?: string }>()
-  const { name, worship_date } = body
+  const body = await c.req.json<{ name?: string; worship_date?: string; location?: string }>()
+  const { name, worship_date, location } = body
 
   if (!name || !worship_date) {
     return c.json({ error: 'name and worship_date are required' }, 400)
@@ -78,7 +78,7 @@ worshipRoute.post('/', async (c) => {
 
   const [created] = await db
     .insert(worship)
-    .values({ name, worship_date })
+    .values({ name, worship_date, location: location || null })
     .returning()
 
   if (!created) {
@@ -126,13 +126,14 @@ worshipRoute.put('/:id', async (c) => {
     return c.json({ error: 'Worship service not found' }, 404)
   }
 
-  const body = await c.req.json<{ name?: string; worship_date?: string }>()
+  const body = await c.req.json<{ name?: string; worship_date?: string; location?: string }>()
 
   await db
     .update(worship)
     .set({
       ...(body.name !== undefined ? { name: body.name } : {}),
       ...(body.worship_date !== undefined ? { worship_date: body.worship_date } : {}),
+      ...(body.location !== undefined ? { location: body.location === null || body.location === '' ? null : body.location } : {}),
     })
     .where(eq(worship.id, id))
 
