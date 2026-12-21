@@ -18,6 +18,9 @@ npx wrangler d1 execute church-worship --local --yes --file=./drop-tables.sql &&
 npx wrangler d1 migrations apply church-worship --local --y && \
 npx wrangler d1 execute church-worship --local --yes --file=./seed.sql
 
+<!-- deploy to cloudflare -->
+npx wrangler deploy
+
 ### Generating new migrations (after schema changes)
 
 Edit `src/schema.ts`, then generate a SQL migration diff:

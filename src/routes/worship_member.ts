@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { createDb, member, worship_role, eq, and, like } from '../lib/db'
+import { createDb, worship_member, worship_role, eq, and, like } from '../lib/db'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -16,10 +16,10 @@ worshipMemberRoute.get('/', async (c) => {
   const name = c.req.query('name')
   const role_name = c.req.query('role_name')
 
-  const conditions: ReturnType<typeof eq>[] = [eq(member.active_ind, 1)]
+  const conditions: ReturnType<typeof eq>[] = [eq(worship_member.active_ind, 1)]
 
   if (name) {
-    conditions.push(like(member.name, `%${name}%`))
+    conditions.push(like(worship_member.name, `%${name}%`))
   }
 
   if (role_name) {
@@ -28,13 +28,13 @@ worshipMemberRoute.get('/', async (c) => {
 
   const members = await db
     .select({
-      id: member.id,
-      name: member.name,
-      role_id: member.role_id,
+      id: worship_member.id,
+      name: worship_member.name,
+      role_id: worship_member.role_id,
       role_name: worship_role.name,
     })
-    .from(member)
-    .leftJoin(worship_role, eq(member.role_id, worship_role.id))
+    .from(worship_member)
+    .leftJoin(worship_role, eq(worship_member.role_id, worship_role.id))
     .where(and(...conditions))
   return c.json({ members })
 })
@@ -48,12 +48,12 @@ worshipMemberRoute.post('/', async (c) => {
     return c.json({ error: 'name is required' }, 400)
   }
 
-  const [created] = await db.insert(member).values({
+  const [created] = await db.insert(worship_member).values({
     name: name.trim(),
     role_id: role_id ? String(role_id) : null,
   }).returning()
 
-  return c.json({ member: created }, 201)
+  return c.json({ worship_member: created }, 201)
 })
 
 // GET /api/worship-member/:id → get member by ID (with role name)
@@ -63,16 +63,16 @@ worshipMemberRoute.get('/:id', async (c) => {
   const db = createDb(c.env)
   const [m] = await db
     .select({
-      id: member.id,
-      name: member.name,
-      role_id: member.role_id,
+      id: worship_member.id,
+      name: worship_member.name,
+      role_id: worship_member.role_id,
       role_name: worship_role.name,
     })
-    .from(member)
-    .leftJoin(worship_role, eq(member.role_id, worship_role.id))
-    .where(and(eq(member.active_ind, 1), eq(member.id, id)))
+    .from(worship_member)
+    .leftJoin(worship_role, eq(worship_member.role_id, worship_role.id))
+    .where(and(eq(worship_member.active_ind, 1), eq(worship_member.id, id)))
   if (!m) return c.json({ error: 'Member not found' }, 404)
-  return c.json({ member: m })
+  return c.json({ worship_member: m })
 })
 
 // PUT /api/worship-member/:id → partial update (name and/or role_id)
@@ -92,22 +92,22 @@ worshipMemberRoute.put('/:id', async (c) => {
     return c.json({ error: 'No fields to update (provide name and/or role_id)' }, 400)
   }
 
-  const [existing] = await db.select().from(member).where(eq(member.id, id))
+  const [existing] = await db.select().from(worship_member).where(eq(worship_member.id, id))
   if (!existing) return c.json({ error: 'Member not found' }, 404)
 
-  await db.update(member).set(updates).where(eq(member.id, id))
+  await db.update(worship_member).set(updates).where(eq(worship_member.id, id))
 
   const [updated] = await db
     .select({
-      id: member.id,
-      name: member.name,
-      role_id: member.role_id,
+      id: worship_member.id,
+      name: worship_member.name,
+      role_id: worship_member.role_id,
       role_name: worship_role.name,
     })
-    .from(member)
-    .leftJoin(worship_role, eq(member.role_id, worship_role.id))
-    .where(eq(member.id, id))
-  return c.json({ member: updated })
+    .from(worship_member)
+    .leftJoin(worship_role, eq(worship_member.role_id, worship_role.id))
+    .where(eq(worship_member.id, id))
+  return c.json({ worship_member: updated })
 })
 
 // DELETE /api/worship-member/:id → soft-delete a member (active_ind = 0)
@@ -118,10 +118,10 @@ worshipMemberRoute.delete('/:id', async (c) => {
 
   const [existing] = await db
     .select()
-    .from(member)
-    .where(and(eq(member.active_ind, 1), eq(member.id, id)))
+    .from(worship_member)
+    .where(and(eq(worship_member.active_ind, 1), eq(worship_member.id, id)))
   if (!existing) return c.json({ error: 'Member not found' }, 404)
 
-  await db.update(member).set({ active_ind: 0 }).where(eq(member.id, id))
+  await db.update(worship_member).set({ active_ind: 0 }).where(eq(worship_member.id, id))
   return c.json({ success: true })
 })

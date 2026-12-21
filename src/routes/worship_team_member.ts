@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono'
 import {
   createDb,
   worship_team_member,
-  member,
+  worship_member,
   worship_team,
   worship_role,
   eq,
@@ -42,11 +42,12 @@ function selectTeamMemberWithNames(db: ReturnType<typeof createDb>) {
     worship_team_id: worship_team_member.worship_team_id,
     member_id: worship_team_member.member_id,
     role_id: worship_team_member.role_id,
-    member_name: member.name,
+    member_name: worship_member.name,
     team_name: worship_team.name,
     role_name: worship_role.name,
   })
 }
+
 
 // GET /api/worship-team-member → list all active worship team members
 worshipTeamMemberRoute.get('/', async (c) => {
@@ -57,7 +58,7 @@ worshipTeamMemberRoute.get('/', async (c) => {
 
   const conditions = [
     eq(worship_team_member.active_ind, 1),
-    eq(member.active_ind, 1),
+    eq(worship_member.active_ind, 1),
     eq(worship_team.active_ind, 1),
   ]
 
@@ -69,7 +70,7 @@ worshipTeamMemberRoute.get('/', async (c) => {
   }
 
   if (member_name) {
-    conditions.push(like(member.name, `%${member_name}%`))
+    conditions.push(like(worship_member.name, `%${member_name}%`))
   }
 
   if (role_name) {
@@ -78,7 +79,7 @@ worshipTeamMemberRoute.get('/', async (c) => {
 
   const teamMembers = await selectTeamMemberWithNames(db)
     .from(worship_team_member)
-    .leftJoin(member, eq(worship_team_member.member_id, member.id))
+    .leftJoin(worship_member, eq(worship_team_member.member_id, worship_member.id))
     .leftJoin(worship_team, eq(worship_team_member.worship_team_id, worship_team.id))
     .leftJoin(
       worship_role,
@@ -146,7 +147,7 @@ worshipTeamMemberRoute.get('/:id', async (c) => {
   const db = createDb(c.env)
   const [teamMember] = await selectTeamMemberWithNames(db)
     .from(worship_team_member)
-    .leftJoin(member, eq(worship_team_member.member_id, member.id))
+    .leftJoin(worship_member, eq(worship_team_member.member_id, worship_member.id))
     .leftJoin(worship_team, eq(worship_team_member.worship_team_id, worship_team.id))
     .leftJoin(
       worship_role,
@@ -155,7 +156,7 @@ worshipTeamMemberRoute.get('/:id', async (c) => {
     .where(
       and(
         eq(worship_team_member.active_ind, 1),
-        eq(member.active_ind, 1),
+        eq(worship_member.active_ind, 1),
         eq(worship_team.active_ind, 1),
         eq(worship_team_member.id, id)
       )
@@ -231,7 +232,7 @@ worshipTeamMemberRoute.put('/:id', async (c) => {
 
   const [updated] = await selectTeamMemberWithNames(db)
     .from(worship_team_member)
-    .leftJoin(member, eq(worship_team_member.member_id, member.id))
+    .leftJoin(worship_member, eq(worship_team_member.member_id, worship_member.id))
     .leftJoin(worship_team, eq(worship_team_member.worship_team_id, worship_team.id))
     .leftJoin(
       worship_role,
@@ -240,7 +241,7 @@ worshipTeamMemberRoute.put('/:id', async (c) => {
     .where(
       and(
         eq(worship_team_member.active_ind, 1),
-        eq(member.active_ind, 1),
+        eq(worship_member.active_ind, 1),
         eq(worship_team.active_ind, 1),
         eq(worship_team_member.id, id)
       )
