@@ -4,14 +4,15 @@
  * All routes require a valid Auth0 JWT.
  *
  * Routes:
- *   GET    /api/song        → list all active songs
+ *   GET    /api/song?name=N  → list all active songs, optionally filtered by name (case-insensitive partial match)
  *   POST   /api/song        → create a new song (name, optional pattern)
  *   GET    /api/song/:id    → get a song by ID
  *   PUT    /api/song/:id    → update a song
  *   DELETE /api/song/:id    → soft-delete a song (sets active_ind = 0)
  */
 import { Hono } from 'hono'
-import { createDb, song, eq, and } from '../lib/db'
+import { createDb, song, eq, and, like } from '../lib/db'
+import { type SQLWrapper } from 'drizzle-orm'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
 
@@ -31,10 +32,18 @@ songRoute.use('*', authMiddleware)
 songRoute.get('/', async (c) => {
   const db = createDb(c.env)
 
+  const nameParam = c.req.query('name')
+
+  const conditions: SQLWrapper[] = [eq(song.active_ind, 1)]
+
+  if (nameParam !== undefined && nameParam !== '') {
+    conditions.push(like(song.name, `%${nameParam}%`))
+  }
+
   const songList = await db
     .select()
     .from(song)
-    .where(eq(song.active_ind, 1))
+    .where(and(...conditions))
     .orderBy(song.name)
 
   return c.json({ songs: songList })
