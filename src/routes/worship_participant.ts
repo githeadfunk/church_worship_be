@@ -56,6 +56,8 @@ worshipParticipantRoute.get('/', async (c) => {
 
   const conditions = [
     eq(worship_participant.active_ind, 1),
+    eq(worship.active_ind, 1),
+    eq(worship_member.active_ind, 1),
   ]
 
   if (worship_id) {
@@ -83,7 +85,7 @@ worshipParticipantRoute.get('/', async (c) => {
     .from(worship_participant)
     .leftJoin(worship, eq(worship_participant.worship_id, worship.id))
     .leftJoin(worship_member, eq(worship_participant.member_id, worship_member.id))
-    .leftJoin(worship_role, eq(worship_participant.role_id, worship_role.id))
+    .leftJoin(worship_role, and(eq(worship_participant.role_id, worship_role.id), eq(worship_role.active_ind, 1)))
     .where(and(...conditions))
     .orderBy(worship_participant.id)
 
