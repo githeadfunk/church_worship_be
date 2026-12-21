@@ -68,3 +68,11 @@ export interface WorshipTeamMember {
   member_id: string
   role_id: string | null
 }
+
+/** Song resource. */
+export interface Song {
+  id: number
+  name: string
+  pattern: string | null
+  active_ind: number
+}

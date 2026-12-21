@@ -38,27 +38,22 @@ export const worship_team_member = sqliteTable('worship_team_member', {
 export const song = sqliteTable('song', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull(),
+  pattern: text('pattern'),
   active_ind: integer('active_ind').notNull().default(1)
 })
 
-export const song_version = sqliteTable('song_version', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  song_id: text('song_id').notNull().references(() => song.id),
-  name: text('name').notNull(),
-  active_ind: integer('active_ind').notNull().default(1)
-})
-
-export const worship_song_verion = sqliteTable('worship_song_version', {
+export const worship_song = sqliteTable('worship_song', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   worship_id: text('worship_id').notNull().references(() => worship.id),
-  song_version_id: text('song_version_id').notNull().references(() => song_version.id),
+  song_id: text('song_id').notNull().references(() => song.id),
+  pattern: text('pattern'),
   order: integer('order').notNull(),
   active_ind: integer('active_ind').notNull().default(1)
 })
 
-export const worship_song_version_participant = sqliteTable('worship_song_version_participant', {
+export const worship_song_participant = sqliteTable('worship_song_participant', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  worship_song_version_id: text('worship_song_version_id').notNull().references(() => worship_song_verion.id),
+  worship_song_id: text('worship_song_id').notNull().references(() => worship_song.id),
   member_id: text('member_id').notNull().references(() => worship_member.id),
   role_id: text('role_id').references(() => worship_role.id),
   active_ind: integer('active_ind').notNull().default(1)

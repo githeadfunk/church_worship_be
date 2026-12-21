@@ -46,3 +46,13 @@ insert into worship_team_member (worship_team_id, member_id, role_id) values ((s
 insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Jerry Wang'), (select id from worship_role where name = 'Drummer'));
 insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Prisca Ling'), (select id from worship_role where name = 'Leader'));
 insert into worship_team_member (worship_team_id, member_id, role_id) values ((select id from worship_team where name = '恩樂'), (select id from worship_member where name = 'Joshua'), (select id from worship_role where name = 'Pianist'));
+
+insert into song (name) values ('寶貴十架');
+insert into song (name) values ('奇異恩典');
+insert into song (name) values ('坐在宝座上圣洁羔羊');
+insert into song (name) values ('世界之光');
+insert into song (name) values ('我願為你去');
+insert into song (name) values ('活出愛');
+insert into song (name) values ('滿有能力');
+insert into song (name) values ('讓贊美飛揚');
+insert into song (name) values ('唯有基督');

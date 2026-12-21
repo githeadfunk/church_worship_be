@@ -3,6 +3,7 @@ DROP TABLE IF EXISTS d1_migrations;
 DROP TABLE IF EXISTS worship_participant;
 DROP TABLE IF EXISTS worship_song_version_participant;
 DROP TABLE IF EXISTS worship_song_version;
+DROP TABLE IF EXISTS worship_song;
 DROP TABLE IF EXISTS worship_team_member;
 DROP TABLE IF EXISTS worship_member;
 DROP TABLE IF EXISTS song_version;
