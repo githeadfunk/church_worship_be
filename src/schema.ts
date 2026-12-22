@@ -42,6 +42,14 @@ export const song = sqliteTable('song', {
   active_ind: integer('active_ind').notNull().default(1)
 })
 
+export const song_upload_file = sqliteTable('song_upload_file', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  song_id: text('song_id').notNull().references(() => song.id),
+  file_key: text('file_key').notNull(),
+  file_name: text('file_name').notNull(),
+  active_ind: integer('active_ind').notNull().default(1)
+})
+
 export const worship_song = sqliteTable('worship_song', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   worship_id: text('worship_id').notNull().references(() => worship.id),

@@ -76,3 +76,12 @@ export interface Song {
   pattern: string | null
   active_ind: number
 }
+
+/** SongUploadFile resource. */
+export interface SongUploadFile {
+  id: number
+  song_id: string
+  file_key: string
+  file_name: string
+  active_ind: number
+}

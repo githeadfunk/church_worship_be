@@ -1,13 +1,15 @@
 CREATE TABLE `song` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
+	`pattern` text,
 	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE `song_version` (
+CREATE TABLE `song_upload_file` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`song_id` text NOT NULL,
-	`name` text NOT NULL,
+	`file_key` text NOT NULL,
+	`file_name` text NOT NULL,
 	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`song_id`) REFERENCES `song`(`id`) ON UPDATE no action ON DELETE no action
 );
@@ -45,23 +47,24 @@ CREATE TABLE `worship_role` (
 	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE `worship_song_version` (
+CREATE TABLE `worship_song` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`worship_id` text NOT NULL,
-	`song_version_id` text NOT NULL,
+	`song_id` text NOT NULL,
+	`pattern` text,
 	`order` integer NOT NULL,
 	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_id`) REFERENCES `worship`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`song_version_id`) REFERENCES `song_version`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`song_id`) REFERENCES `song`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-CREATE TABLE `worship_song_version_participant` (
+CREATE TABLE `worship_song_participant` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`worship_song_version_id` text NOT NULL,
+	`worship_song_id` text NOT NULL,
 	`member_id` text NOT NULL,
 	`role_id` text,
 	`active_ind` integer DEFAULT 1 NOT NULL,
-	FOREIGN KEY (`worship_song_version_id`) REFERENCES `worship_song_version`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`worship_song_id`) REFERENCES `worship_song`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`member_id`) REFERENCES `worship_member`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`role_id`) REFERENCES `worship_role`(`id`) ON UPDATE no action ON DELETE no action
 );
