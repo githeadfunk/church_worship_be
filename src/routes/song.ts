@@ -11,7 +11,7 @@
  *   DELETE /api/song/:id    → soft-delete a song (sets active_ind = 0)
  */
 import { Hono } from 'hono'
-import { createDb, song, eq, and, like } from '../lib/db'
+import { createDb, song, song_upload_file, eq, and, like } from '../lib/db'
 import { type SQLWrapper } from 'drizzle-orm'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
@@ -27,7 +27,7 @@ export const songRoute = new Hono<{
 songRoute.use('*', authMiddleware)
 
 /* ------------------------------------------------------------------ */
-/* GET    /api/song        → list all active songs                    */
+/* GET    /api/song        → list all active songs with upload files   */
 /* ------------------------------------------------------------------ */
 songRoute.get('/', async (c) => {
   const db = createDb(c.env)
@@ -40,13 +40,52 @@ songRoute.get('/', async (c) => {
     conditions.push(like(song.name, `%${nameParam}%`))
   }
 
-  const songList = await db
-    .select()
+  const rows = await db
+    .select({
+      id: song.id,
+      name: song.name,
+      pattern: song.pattern,
+      active_ind: song.active_ind,
+      uploadFileId: song_upload_file.id,
+      uploadFileSongId: song_upload_file.song_id,
+      uploadFileKey: song_upload_file.file_key,
+      uploadFileName: song_upload_file.file_name,
+      uploadFileActiveInd: song_upload_file.active_ind,
+    })
     .from(song)
+    .leftJoin(
+      song_upload_file,
+      and(eq(song.id, song_upload_file.song_id), eq(song_upload_file.active_ind, 1))
+    )
     .where(and(...conditions))
     .orderBy(song.name)
 
-  return c.json({ songs: songList })
+  // Group rows by song, collecting upload files into an array
+  const songMap = new Map<number, any>()
+  for (const row of rows) {
+    const songId = row.id
+    if (!songMap.has(songId)) {
+      songMap.set(songId, {
+        id: row.id,
+        name: row.name,
+        pattern: row.pattern,
+        active_ind: row.active_ind,
+        upload_files: [],
+      })
+    }
+    const songEntry = songMap.get(songId)
+    if (row.uploadFileId) {
+      songEntry.upload_files.push({
+        id: row.uploadFileId,
+        song_id: row.uploadFileSongId,
+        file_key: row.uploadFileKey,
+        file_name: row.uploadFileName,
+        active_ind: row.uploadFileActiveInd,
+      })
+    }
+  }
+
+  return c.json({ songs: Array.from(songMap.values()) })
 })
 
 /* ------------------------------------------------------------------ */
