@@ -170,7 +170,7 @@ worshipRoute.get('/:id', async (c) => {
     })
   )
 
-  return c.json({ worship: worshipService, songs: songsWithParticipants })
+  return c.json({ worship: { ...worshipService, songs: songsWithParticipants } })
 })
 
 /* ------------------------------------------------------------------ */
