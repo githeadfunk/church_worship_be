@@ -14,6 +14,15 @@ CREATE TABLE `song_upload_file` (
 	FOREIGN KEY (`song_id`) REFERENCES `song`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
+CREATE TABLE `user` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`full_name` text,
+	`auth0_sub` text NOT NULL,
+	`member_id` text,
+	`active_ind` integer DEFAULT 1 NOT NULL,
+	FOREIGN KEY (`member_id`) REFERENCES `worship_member`(`id`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
 CREATE TABLE `worship` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,

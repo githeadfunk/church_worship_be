@@ -76,3 +76,11 @@ export const worship_participant = sqliteTable('worship_participant', {
   role_id: text('role_id').references(() => worship_role.id),
   active_ind: integer('active_ind').notNull().default(1)
 })
+
+export const user = sqliteTable('user', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  full_name: text('full_name'),
+  auth0_sub: text('auth0_sub').notNull(),
+  member_id: text('member_id').references(() => worship_member.id),
+  active_ind: integer('active_ind').notNull().default(1)
+})
