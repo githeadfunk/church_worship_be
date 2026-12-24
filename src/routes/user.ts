@@ -85,7 +85,7 @@ userRoute.get('/auth0/:auth0_sub', async (c) => {
     .where(eq(user.auth0_sub, auth0Sub))
 
   if (result.length === 0) {
-    return c.json({ error: 'User not found' }, 404)
+    return c.json({ user: null }, 200)
   }
 
   return c.json({ user: result[0] })
