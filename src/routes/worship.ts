@@ -209,20 +209,72 @@ worshipRoute.put('/:id', async (c) => {
     return c.json({ error: 'Worship service not found' }, 404)
   }
 
-  const body = await c.req.json<{ name?: string; worship_date?: string; location?: string }>()
+  const body = await c.req.json<{
+    name?: string
+    worship_date?: string
+    location?: string
+    songs?: Array<{
+      song_id: number | string
+      pattern?: string | null
+      note?: string | null
+      order?: number
+      participants?: Array<{ member_id: number | string; role_id?: number | string | null }>
+    }>
+  }>()
 
-  await db
-    .update(worship)
-    .set({
-      ...(body.name !== undefined ? { name: body.name } : {}),
-      ...(body.worship_date !== undefined ? { worship_date: body.worship_date } : {}),
-      ...(body.location !== undefined ? { location: body.location === null || body.location === '' ? null : body.location } : {}),
-    })
-    .where(eq(worship.id, id))
+  const updateFields: Record<string, any> = {}
+  if (body.name !== undefined) updateFields.name = body.name
+  if (body.worship_date !== undefined) updateFields.worship_date = body.worship_date
+  if (body.location !== undefined) updateFields.location = body.location === null || body.location === '' ? null : body.location
+
+  if (Object.keys(updateFields).length > 0) {
+    await db.update(worship).set(updateFields).where(eq(worship.id, id))
+  }
+
+  // Hard delete all participants of all songs, then hard delete all songs
+  const existingSongs = await db.select().from(worship_song).where(eq(worship_song.worship_id, String(id)))
+  for (const s of existingSongs) {
+    await db.delete(worship_song_participant).where(eq(worship_song_participant.worship_song_id, String(s.id))).run()
+  }
+  await db.delete(worship_song).where(eq(worship_song.worship_id, String(id))).run()
+
+  // Recreate songs and participants based on payload
+  const createdSongs: any[] = []
+  if (Array.isArray(body.songs)) {
+    for (const s of body.songs) {
+      const [createdSong] = await db
+        .insert(worship_song)
+        .values({
+          worship_id: String(id),
+          song_id: String(s.song_id),
+          pattern: s.pattern ?? null,
+          note: s.note ?? null,
+          order: s.order ?? 0,
+        })
+        .returning()
+
+      const participants: any[] = []
+      if (Array.isArray(s.participants)) {
+        for (const p of s.participants) {
+          const [createdParticipant] = await db
+            .insert(worship_song_participant)
+            .values({
+              worship_song_id: String(createdSong.id),
+              member_id: String(p.member_id),
+              role_id: p.role_id != null ? String(p.role_id) : null,
+            })
+            .returning()
+          participants.push(createdParticipant)
+        }
+      }
+
+      createdSongs.push({ ...createdSong, participants })
+    }
+  }
 
   const updated = await db.select().from(worship).where(eq(worship.id, id))
 
-  return c.json({ worship: updated[0] })
+  return c.json({ worship: updated[0], songs: createdSongs })
 })
 
 /* ------------------------------------------------------------------ */
