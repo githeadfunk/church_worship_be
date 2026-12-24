@@ -13,5 +13,6 @@ DROP TABLE IF EXISTS worship_role;
 DROP TABLE IF EXISTS worship_team;
 DROP TABLE IF EXISTS worship;
 DROP TABLE IF EXISTS song;
+DROP TABLE IF EXISTS user;
 
 PRAGMA defer_foreign_keys = OFF;

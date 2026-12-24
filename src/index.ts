@@ -42,6 +42,7 @@ import { worshipTeamRoute } from './routes/worship_team'
 import { worshipTeamMemberRoute } from './routes/worship_team_member'
 import { worshipParticipantRoute } from './routes/worship_participant'
 import { songRoute } from './routes/song'
+import { userRoute } from './routes/user'
 import { songUploadFileRoute } from './routes/song_upload_file'
 import { uploadRoute } from './routes/upload'
 import type { Bindings, Variables } from './types'
@@ -82,6 +83,7 @@ app.route('/api/worship-team', worshipTeamRoute)
 app.route('/api/worship-team-member', worshipTeamMemberRoute)
 app.route('/api/worship-participant', worshipParticipantRoute)
 app.route('/api/song', songRoute)
+app.route('/api/user', userRoute)
 app.route('/api/song-upload-file', songUploadFileRoute)
 app.route('/api/upload', uploadRoute)
 
