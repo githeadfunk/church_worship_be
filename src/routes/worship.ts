@@ -11,7 +11,7 @@
  *   DELETE /api/worship/:id       → soft-delete a worship service (sets active_ind = 0)
  */
 import { Hono } from 'hono'
-import { createDb, worship, worship_song, worship_song_participant, eq, and, sql } from '../lib/db'
+import { createDb, worship, worship_song, worship_song_participant, song, worship_member, worship_role, eq, and, sql } from '../lib/db'
 import { type SQLWrapper } from 'drizzle-orm'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
@@ -155,16 +155,36 @@ worshipRoute.get('/:id', async (c) => {
   const worshipService = result[0]
 
   const songs = await db
-    .select()
+    .select({
+      id: worship_song.id,
+      worship_id: worship_song.worship_id,
+      song_id: worship_song.song_id,
+      song_name: song.name,
+      pattern: worship_song.pattern,
+      note: worship_song.note,
+      order: worship_song.order,
+      active_ind: worship_song.active_ind,
+    })
     .from(worship_song)
+    .leftJoin(song, eq(worship_song.song_id, song.id))
     .where(eq(worship_song.worship_id, String(id)))
     .orderBy(worship_song.order)
 
   const songsWithParticipants = await Promise.all(
     songs.map(async (s) => {
       const participants = await db
-        .select()
+        .select({
+          id: worship_song_participant.id,
+          worship_song_id: worship_song_participant.worship_song_id,
+          member_id: worship_song_participant.member_id,
+          member_name: worship_member.name,
+          role_id: worship_song_participant.role_id,
+          role_name: worship_role.name,
+          active_ind: worship_song_participant.active_ind,
+        })
         .from(worship_song_participant)
+        .leftJoin(worship_member, eq(worship_song_participant.member_id, worship_member.id))
+        .leftJoin(worship_role, eq(worship_song_participant.role_id, worship_role.id))
         .where(eq(worship_song_participant.worship_song_id, String(s.id)))
       return { ...s, participants }
     })
