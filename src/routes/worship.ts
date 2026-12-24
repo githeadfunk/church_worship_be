@@ -136,7 +136,7 @@ worshipRoute.post('/', async (c) => {
     }
   }
 
-  return c.json({ worship: created, songs: createdSongs }, 201)
+  return c.json({ worship: { ...created, songs: createdSongs } }, 201)
 })
 
 /* ------------------------------------------------------------------ */
