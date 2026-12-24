@@ -73,6 +73,7 @@ worshipRoute.post('/', async (c) => {
     name?: string
     worship_date?: string
     location?: string
+    note?: string | null
     songs?: Array<{
       song_id: number | string
       pattern?: string | null
@@ -81,7 +82,7 @@ worshipRoute.post('/', async (c) => {
       participants?: Array<{ member_id: number | string; role_id?: number | string | null }>
     }>
   }>()
-  const { name, worship_date, location, songs } = body
+  const { name, worship_date, location, note, songs } = body
 
   if (!name || !worship_date) {
     return c.json({ error: 'name and worship_date are required' }, 400)
@@ -89,7 +90,12 @@ worshipRoute.post('/', async (c) => {
 
   const [created] = await db
     .insert(worship)
-    .values({ name, worship_date, location: location || null })
+    .values({
+      name,
+      worship_date,
+      location: location || null,
+      note: note !== undefined ? (note === null || note === '' ? null : note) : null,
+    })
     .returning()
 
   if (!created) {
@@ -213,6 +219,7 @@ worshipRoute.put('/:id', async (c) => {
     name?: string
     worship_date?: string
     location?: string
+    note?: string | null
     songs?: Array<{
       song_id: number | string
       pattern?: string | null
@@ -226,6 +233,7 @@ worshipRoute.put('/:id', async (c) => {
   if (body.name !== undefined) updateFields.name = body.name
   if (body.worship_date !== undefined) updateFields.worship_date = body.worship_date
   if (body.location !== undefined) updateFields.location = body.location === null || body.location === '' ? null : body.location
+  if (body.note !== undefined) updateFields.note = body.note === null || body.note === '' ? null : body.note
 
   if (Object.keys(updateFields).length > 0) {
     await db.update(worship).set(updateFields).where(eq(worship.id, id))
