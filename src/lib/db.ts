@@ -8,7 +8,7 @@
  */
 import { drizzle } from 'drizzle-orm/d1'
 import { eq, and, sql, like } from 'drizzle-orm'
-import { worship, worship_team, worship_role, worship_member, worship_team_member, song, song_upload_file, worship_participant } from '../schema'
+import { worship, worship_team, worship_role, worship_member, worship_team_member, song, song_upload_file, worship_participant, worship_song, worship_song_participant } from '../schema'
 import type { Bindings } from '../types'
 
 /**
@@ -21,4 +21,4 @@ export function createDb(env: Bindings) {
 /**
  * Re-export commonly used Drizzle primitives so route handlers stay concise.
  */
-export { worship, worship_team, worship_role, worship_member, worship_team_member, song, song_upload_file, worship_participant, eq, and, sql, like }
+export { worship, worship_team, worship_role, worship_member, worship_team_member, song, song_upload_file, worship_participant, worship_song, worship_song_participant, eq, and, sql, like }

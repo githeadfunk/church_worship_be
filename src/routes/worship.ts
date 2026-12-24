@@ -11,7 +11,7 @@
  *   DELETE /api/worship/:id       → soft-delete a worship service (sets active_ind = 0)
  */
 import { Hono } from 'hono'
-import { createDb, worship, eq, and, sql } from '../lib/db'
+import { createDb, worship, worship_song, worship_song_participant, eq, and, sql } from '../lib/db'
 import { type SQLWrapper } from 'drizzle-orm'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
@@ -69,8 +69,19 @@ worshipRoute.get('/', async (c) => {
 worshipRoute.post('/', async (c) => {
   const db = createDb(c.env)
 
-  const body = await c.req.json<{ name?: string; worship_date?: string; location?: string }>()
-  const { name, worship_date, location } = body
+  const body = await c.req.json<{
+    name?: string
+    worship_date?: string
+    location?: string
+    songs?: Array<{
+      song_id: number | string
+      pattern?: string | null
+      note?: string | null
+      order?: number
+      participants?: Array<{ member_id: number | string; role_id?: number | string | null }>
+    }>
+  }>()
+  const { name, worship_date, location, songs } = body
 
   if (!name || !worship_date) {
     return c.json({ error: 'name and worship_date are required' }, 400)
@@ -85,7 +96,41 @@ worshipRoute.post('/', async (c) => {
     return c.json({ error: 'Failed to create worship service' }, 500)
   }
 
-  return c.json({ worship: created }, 201)
+  const createdSongs: any[] = []
+
+  if (Array.isArray(songs)) {
+    for (const s of songs) {
+      const [createdSong] = await db
+        .insert(worship_song)
+        .values({
+          worship_id: String(created.id),
+          song_id: String(s.song_id),
+          pattern: s.pattern ?? null,
+          note: s.note ?? null,
+          order: s.order ?? 0,
+        })
+        .returning()
+
+      const participants: any[] = []
+      if (Array.isArray(s.participants)) {
+        for (const p of s.participants) {
+          const [createdParticipant] = await db
+            .insert(worship_song_participant)
+            .values({
+              worship_song_id: String(createdSong.id),
+              member_id: String(p.member_id),
+              role_id: p.role_id != null ? String(p.role_id) : null,
+            })
+            .returning()
+          participants.push(createdParticipant)
+        }
+      }
+
+      createdSongs.push({ ...createdSong, participants })
+    }
+  }
+
+  return c.json({ worship: created, songs: createdSongs }, 201)
 })
 
 /* ------------------------------------------------------------------ */

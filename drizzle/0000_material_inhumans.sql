@@ -19,6 +19,7 @@ CREATE TABLE `worship` (
 	`name` text NOT NULL,
 	`worship_date` text NOT NULL,
 	`location` text,
+	`note` text,
 	`active_ind` integer DEFAULT 1 NOT NULL
 );
 --> statement-breakpoint
@@ -52,6 +53,7 @@ CREATE TABLE `worship_song` (
 	`worship_id` text NOT NULL,
 	`song_id` text NOT NULL,
 	`pattern` text,
+	`note` text,
 	`order` integer NOT NULL,
 	`active_ind` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`worship_id`) REFERENCES `worship`(`id`) ON UPDATE no action ON DELETE no action,

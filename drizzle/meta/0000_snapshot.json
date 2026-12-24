@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7e6ed682-31da-4951-ba94-b13fae48d2a3",
+  "id": "4241ff74-c4a9-482f-b827-c63ebeaa68b9",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "song": {
@@ -129,6 +129,13 @@
         },
         "location": {
           "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -346,6 +353,13 @@
         },
         "pattern": {
           "name": "pattern",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

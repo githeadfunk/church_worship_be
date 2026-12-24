@@ -5,6 +5,7 @@ export const worship = sqliteTable('worship', {
   name: text('name').notNull(),
   worship_date: text('worship_date').notNull(),
   location: text('location'),
+  note: text('note'),
   active_ind: integer('active_ind').notNull().default(1)
 })
 
@@ -55,6 +56,7 @@ export const worship_song = sqliteTable('worship_song', {
   worship_id: text('worship_id').notNull().references(() => worship.id),
   song_id: text('song_id').notNull().references(() => song.id),
   pattern: text('pattern'),
+  note: text('note'),
   order: integer('order').notNull(),
   active_ind: integer('active_ind').notNull().default(1)
 })
