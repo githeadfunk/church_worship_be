@@ -152,7 +152,25 @@ worshipRoute.get('/:id', async (c) => {
     return c.json({ error: 'Worship service not found' }, 404)
   }
 
-  return c.json({ worship: result[0] })
+  const worshipService = result[0]
+
+  const songs = await db
+    .select()
+    .from(worship_song)
+    .where(eq(worship_song.worship_id, String(id)))
+    .orderBy(worship_song.order)
+
+  const songsWithParticipants = await Promise.all(
+    songs.map(async (s) => {
+      const participants = await db
+        .select()
+        .from(worship_song_participant)
+        .where(eq(worship_song_participant.worship_song_id, String(s.id)))
+      return { ...s, participants }
+    })
+  )
+
+  return c.json({ worship: worshipService, songs: songsWithParticipants })
 })
 
 /* ------------------------------------------------------------------ */
