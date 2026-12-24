@@ -11,7 +11,7 @@
  *   DELETE /api/worship/:id       → soft-delete a worship service (sets active_ind = 0)
  */
 import { Hono } from 'hono'
-import { createDb, worship, worship_song, worship_song_participant, song, worship_member, worship_role, eq, and, sql } from '../lib/db'
+import { createDb, worship, worship_song, worship_song_participant, song, worship_member, worship_role, eq, and, sql, song_upload_file } from '../lib/db'
 import { type SQLWrapper } from 'drizzle-orm'
 import { authMiddleware } from '../middleware/auth'
 import type { Bindings, Variables } from '../types'
@@ -192,7 +192,13 @@ worshipRoute.get('/:id', async (c) => {
         .leftJoin(worship_member, eq(worship_song_participant.member_id, worship_member.id))
         .leftJoin(worship_role, eq(worship_song_participant.role_id, worship_role.id))
         .where(eq(worship_song_participant.worship_song_id, String(s.id)))
-      return { ...s, participants }
+      const uploadFiles = await db
+        .select()
+        .from(song_upload_file)
+        .where(and(eq(song_upload_file.song_id, String(s.song_id)), eq(song_upload_file.active_ind, 1)))
+        .orderBy(song_upload_file.id)
+
+      return { ...s, participants, upload_files: uploadFiles }
     })
   )
 
