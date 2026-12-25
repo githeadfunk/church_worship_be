@@ -142,6 +142,47 @@ userRoute.get('/:id', async (c) => {
 })
 
 /* ------------------------------------------------------------------ */
+/* PUT    /api/user/auth0/:auth0_sub → update a user by Auth0 subject   */
+/* ------------------------------------------------------------------ */
+userRoute.put('/auth0/:auth0_sub', async (c) => {
+  const auth0Sub = decodeURIComponent(c.req.param('auth0_sub'))
+  const db = createDb(c.env)
+
+  const existing = await db
+    .select()
+    .from(user)
+    .where(eq(user.auth0_sub, auth0Sub))
+
+  if (existing.length === 0) {
+    return c.json({ error: 'User not found' }, 404)
+  }
+
+  const body = await c.req.json<{
+    full_name?: string | null
+    auth0_sub?: string
+    member_id?: string | number | null
+    active_ind?: number
+  }>()
+
+  await db
+    .update(user)
+    .set({
+      ...(body.full_name !== undefined ? { full_name: body.full_name } : {}),
+      ...(body.auth0_sub !== undefined ? { auth0_sub: body.auth0_sub } : {}),
+      ...(body.member_id !== undefined ? { member_id: normalizeMemberId(body.member_id) } : {}),
+      ...(body.active_ind !== undefined ? { active_ind: body.active_ind } : {}),
+    })
+    .where(eq(user.auth0_sub, auth0Sub))
+
+  const updated = await db
+    .select()
+    .from(user)
+    .where(eq(user.auth0_sub, body.auth0_sub !== undefined ? body.auth0_sub : auth0Sub))
+
+  return c.json({ user: updated[0] })
+})
+
+/* ------------------------------------------------------------------ */
 /* PUT    /api/user/:id    → update a user                             */
 /* ------------------------------------------------------------------ */
 userRoute.put('/:id', async (c) => {
