@@ -20,6 +20,34 @@ export const userRoute = new Hono<{
   Variables: Variables
 }>()
 
+/**
+ * Normalize a member_id value to a clean integer string (or null).
+ *
+ * The frontend may send a JS number (e.g. 1). Binding a JS number into a D1
+ * TEXT column stores it as REAL, which SQLite renders as "1.0". Converting to
+ * a string first keeps the stored value as "1".
+ */
+function normalizeMemberId(value: unknown): string | null {
+  if (value === null || value === undefined) return null
+
+  if (typeof value === 'number') {
+    if (!Number.isInteger(value) || value <= 0) return null
+    return String(value)
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (trimmed === '') return null
+    // Handle numeric strings like "1.0" or "1"
+    if (/^\d+(\.0+)?$/.test(trimmed)) {
+      return String(parseInt(trimmed, 10))
+    }
+    return trimmed
+  }
+
+  return null
+}
+
 /* ------------------------------------------------------------------ */
 /* Authentication is required for every user route                      */
 /* ------------------------------------------------------------------ */
@@ -48,7 +76,7 @@ userRoute.post('/', async (c) => {
   const body = await c.req.json<{
     full_name?: string | null
     auth0_sub?: string
-    member_id?: string | null
+    member_id?: string | number | null
   }>()
   const { full_name, auth0_sub, member_id } = body
 
@@ -61,7 +89,7 @@ userRoute.post('/', async (c) => {
     .values({
       full_name: full_name ?? null,
       auth0_sub,
-      member_id: member_id ?? null,
+      member_id: normalizeMemberId(member_id),
     })
     .returning()
 
@@ -132,7 +160,7 @@ userRoute.put('/:id', async (c) => {
   const body = await c.req.json<{
     full_name?: string | null
     auth0_sub?: string
-    member_id?: string | null
+    member_id?: string | number | null
     active_ind?: number
   }>()
 
@@ -141,7 +169,7 @@ userRoute.put('/:id', async (c) => {
     .set({
       ...(body.full_name !== undefined ? { full_name: body.full_name } : {}),
       ...(body.auth0_sub !== undefined ? { auth0_sub: body.auth0_sub } : {}),
-      ...(body.member_id !== undefined ? { member_id: body.member_id } : {}),
+      ...(body.member_id !== undefined ? { member_id: normalizeMemberId(body.member_id) } : {}),
       ...(body.active_ind !== undefined ? { active_ind: body.active_ind } : {}),
     })
     .where(eq(user.id, id))
