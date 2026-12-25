@@ -22,9 +22,11 @@ export const worshipRoute = new Hono<{
 }>()
 
 /* ------------------------------------------------------------------ */
-/* Authentication is required for every worship route                 */
+/* Authentication is required for all worship routes EXCEPT            */
+/* GET /api/worship (list all worship services)                       */
 /* ------------------------------------------------------------------ */
-worshipRoute.use('*', authMiddleware)
+worshipRoute.use('/mySchedule', authMiddleware)
+worshipRoute.use('/:id', authMiddleware)
 
 /* ------------------------------------------------------------------ */
 /* GET    /api/worship        → list all worship services             */
@@ -184,7 +186,7 @@ worshipRoute.get('/mySchedule', async (c) => {
   return c.json({ worships: Array.from(worshipMap.values()) })
 })
 
-worshipRoute.post('/', async (c) => {
+worshipRoute.post('/', authMiddleware, async (c) => {
   const db = createDb(c.env)
 
   const body = await c.req.json<{

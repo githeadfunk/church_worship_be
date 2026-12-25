@@ -6,7 +6,7 @@
  *
  * Routes:
  *   GET    /api/health                    → health check
- *   GET    /api/worship                   → list worship services (auth)
+ *   GET    /api/worship                   → list worship services (public)
  *   GET    /api/worship/mySchedule        → get worships the user participates in for a month/year (auth)
  *   POST   /api/worship                   → create a worship service (auth)
  *   GET    /api/worship/:id               → get a worship service (auth)
