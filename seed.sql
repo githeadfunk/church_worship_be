@@ -56,3 +56,5 @@ insert into song (name, pattern) values ('活出愛', 'ABABB');
 insert into song (name, pattern) values ('滿有能力', 'ABABB');
 insert into song (name, pattern) values ('讓贊美飛揚', 'ABABB');
 insert into song (name, pattern) values ('唯有基督', 'ABABB');
+insert into song (name, pattern) values ('快樂崇拜', 'ABCD');
+insert into song (name, pattern) values ('我的生命獻給你', 'ABABB');

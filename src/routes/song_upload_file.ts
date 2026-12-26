@@ -122,6 +122,6 @@ songUploadFileRoute.delete('/:id', async (c) => {
   const db = createDb(c.env)
   const existing = await db.select().from(song_upload_file).where(and(eq(song_upload_file.active_ind, 1), eq(song_upload_file.id, id)))
   if (existing.length === 0) return c.json({ error: 'Song upload file not found' }, 404)
-  await db.update(song_upload_file).set({ active_ind: 0 }).where(eq(song_upload_file.id, id))
+  await db.delete(song_upload_file).where(eq(song_upload_file.id, id))
   return c.json({ success: true })
 })
